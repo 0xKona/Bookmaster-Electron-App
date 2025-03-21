@@ -2,10 +2,8 @@
 
 #root {
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-  margin-bottom: 80px;
+  min-height: 100%;
 }
 
 .versions {
@@ -33,4 +31,9 @@
   &:last-child {
     border: none;
   }
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
 }

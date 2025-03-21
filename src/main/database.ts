@@ -1,8 +1,16 @@
+import fs from 'fs';
 import Database from 'better-sqlite3';
 import path from 'path';
 import { app } from 'electron';
 
-const dbPath = path.join(app.getPath('userData'), 'bookmaster/bookmaster.db');
+const dbDir = path.join(app.getPath('userData'), 'bookmaster');
+const dbPath = path.join(dbDir, 'bookmaster.db');
+
+// Ensure directory exists
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+}
+
 const db = new Database(dbPath);
 
 type BookStatus = "UNREAD" | "READ" | "BAD";
