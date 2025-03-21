@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { addBook, getBooks, initDb } from './database'
+import { BookData, getBooks, initDb, upsertBook } from './database'
 
 function createWindow(): void {
   // Create the browser window.
@@ -59,8 +59,17 @@ app.whenReady().then(() => {
     return getBooks();
   });
 
-  ipcMain.handle('add-book', (_, title: string, author: string) => {
-    return addBook(title, author);
+  ipcMain.handle('upsert-book', (_, book: BookData) => {
+    return upsertBook(
+      book.key,
+      book.title,
+      book.author_name,
+      book.cover_edition,
+      book.status,
+      book.favorite,
+      book.rated,
+      book.review
+    );
   });
 
   createWindow()

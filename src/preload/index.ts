@@ -1,10 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { electronAPI } from '@electron-toolkit/preload';
+import { BookData } from '../main/database';
 
 // Custom APIs for renderer
 const api = {
   getBooks: () => ipcRenderer.invoke('get-books'),
-  addBook: (title: string, author: string) => ipcRenderer.invoke('add-book', title, author)
+  upsertBook: (book: BookData) => ipcRenderer.invoke('upsert-book', book)
 };
 
 // Use `contextBridge` APIs to expose Electron APIs to
