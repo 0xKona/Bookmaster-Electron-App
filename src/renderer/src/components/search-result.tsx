@@ -4,6 +4,7 @@ import { Button } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@renderer/store/store";
 import { addNewBook } from "@renderer/store/slices/library";
+import BookImage from "./book-image";
 
 interface Props {
   book: FetchedBookData;
@@ -21,16 +22,12 @@ const SearchResultCard = ({ book }: Props) => {
     dispatch(addNewBook(book));
   };
 
-  const coverUrl = cover_edition
-    ? `https://covers.openlibrary.org/b/olid/${cover_edition}-M.jpg`
-    : 'https://placehold.co/128x192?text=No+Cover';
-
-    const inLibrary = books.some((b) => b.key === book.key);
+  const inLibrary = books.some((b) => b.key === book.key);
 
   return (
     <Container>
       <ContentWrapper>
-        <CoverImage src={coverUrl} alt={`Cover of ${title}`} />
+        <BookImage title={title} cover_edition={cover_edition} size="M" height={120}/>
         <TextContainer>
           <Title>{title}</Title>
           <Author>{author_name}</Author>
@@ -83,14 +80,6 @@ const ContentWrapper = styled.div`
 
 const ButtonContainer = styled.div`
   flex-shrink: 0; /* Prevent it from shrinking */
-`;
-
-const CoverImage = styled.img`
-  width: 80px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 4px;
-  background-color: #333;
 `;
 
 const TextContainer = styled.div`

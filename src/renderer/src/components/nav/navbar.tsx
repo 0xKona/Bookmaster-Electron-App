@@ -32,10 +32,15 @@ const NavBar = () => {
 }
 
 const Container = styled.div`
-    min-height: 100%;
-    width: 100px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    min-width: 100px;
     background-color: darkblue;
-
+    display: flex;
+    flex-direction: column;
+    z-index: 999; /* Makes sure it stays on top of other elements */
 `
 
 export default NavBar;
