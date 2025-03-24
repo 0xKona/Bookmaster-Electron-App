@@ -1,6 +1,9 @@
 import styled from "styled-components";
 import { FetchedBookData } from "../store/slices/search";
 import { Button } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@renderer/store/store";
+import { addNewBook } from "@renderer/store/slices/library";
 
 interface Props {
   book: FetchedBookData;
@@ -9,13 +12,20 @@ interface Props {
 const SearchResultCard = ({ book }: Props) => {
   const { title, author_name, cover_edition } = book;
 
-  const handleAddToList = () => {
-    // TODO: Handle adding book to list
+  const { books } = useSelector((state: RootState) => state.library);
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleAddToList = async() => {
+    if (!title || !author_name) return;
+    dispatch(addNewBook(book));
   };
 
   const coverUrl = cover_edition
     ? `https://covers.openlibrary.org/b/olid/${cover_edition}-M.jpg`
     : 'https://placehold.co/128x192?text=No+Cover';
+
+    const inLibrary = books.some((b) => b.key === book.key);
 
   return (
     <Container>
@@ -27,9 +37,14 @@ const SearchResultCard = ({ book }: Props) => {
         </TextContainer>
       </ContentWrapper>
       <ButtonContainer>
-        <Button variant="outlined" onClick={handleAddToList}>
-          Add To List
-        </Button>
+        { inLibrary ? (
+            <Button variant="contained" disabled color="success">In Library</Button>
+          ) : (
+            <Button variant="outlined" onClick={handleAddToList}>
+              Add To List
+            </Button>
+          )
+        }
       </ButtonContainer>
     </Container>
   );

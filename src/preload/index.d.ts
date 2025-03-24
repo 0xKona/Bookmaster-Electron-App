@@ -1,8 +1,9 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
+import { BookData } from '@renderer/types/book';
 
 export interface Api {
-  getBooks: () => Promise<{ id: number; title: string; author: string }[]>;
-  addBook: (title: string, author: string) => Promise<void>;
+  getBooks: () => Promise<BookData[]>;
+  upsertBook: (book: BookData) => Promise<void>;
 }
 
 declare global {

@@ -1,8 +1,18 @@
 import styled from "styled-components"
 import NavBar from "./components/nav/navbar"
 import ScreenRouter from "./screens/screen-router"
+import React from "react"
+import { useDispatch } from "react-redux"
+import { AppDispatch } from "./store/store"
+import { loadBooks } from "./store/slices/library"
 
 const App = (): JSX.Element => {
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  React.useEffect(() => {
+    dispatch(loadBooks())
+  }, [])
 
   return (
     <AppWrapper>
