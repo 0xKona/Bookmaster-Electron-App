@@ -35,7 +35,7 @@ const SearchPage = () => {
                         <LoadingSpinner />
                     ) : (
                         books.map((book: FetchedBookData) => (
-                            <SearchResultCard book={book}/>
+                            <SearchResultCard key={book.key} book={book}/>
                         ))
                     )
                 }

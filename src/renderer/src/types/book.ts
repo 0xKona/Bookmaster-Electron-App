@@ -1,6 +1,7 @@
 export type BookStatus = "UNREAD" | "READ" | "BAD";
+export const bookStatusTypes: BookStatus[] = ["UNREAD", "READ", "BAD"]
 
-export type BookRating = boolean | null;
+export type BookRating = 0 | 1 | 2 | 3 | 4 | 5 | null;
 
 export interface BookData {
     key: string;

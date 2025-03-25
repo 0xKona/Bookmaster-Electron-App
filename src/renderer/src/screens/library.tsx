@@ -27,9 +27,7 @@ const LibraryHome = () => {
     return (
         <Container>
             { details.open && details.book != null ? (
-                <div>
-                    <LibraryDetails closeDetails={handleCloseDetails} bookData={details.book}/>
-                </div>
+                <LibraryDetails closeDetails={handleCloseDetails} bookData={details.book}/>
             ) : (
                 <>
                     <div>Library</div>
@@ -47,6 +45,7 @@ const LibraryHome = () => {
 
 const Container = styled.div`
     width: 100%;
+    flex-grow: 1;
     padding: 2% 0 0 5%;
 `
 
