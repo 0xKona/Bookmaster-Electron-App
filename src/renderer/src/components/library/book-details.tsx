@@ -1,10 +1,10 @@
 import { BookData, BookStatus, bookStatusTypes } from "@renderer/types/book"
 import styled from "styled-components";
 import BookImage from "../book-image";
-import { Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
+import { Button, Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@renderer/store/store";
-import { updateBook } from "@renderer/store/slices/library";
+import { removeBook, updateBook } from "@renderer/store/slices/library";
 import Favorite from '@mui/icons-material/Favorite';
 import FavoriteBorder from '@mui/icons-material/Favorite';
 import React from "react";
@@ -44,6 +44,11 @@ const LibraryDetails = (props: Props) => {
         sendUpdate(updated)
         setBookData(updated)
     };
+
+    const handleRemoveBook = () => {
+        dispatch(removeBook(bookData.key))
+        props.closeDetails()
+    }
 
     const sendUpdate = (updatedBook: BookData) => {
         dispatch(updateBook(updatedBook))
@@ -87,6 +92,9 @@ const LibraryDetails = (props: Props) => {
                     />
                 </HeroDetails>
             </HeroSection>
+            <Button variant="contained" color="error" onClick={handleRemoveBook}>
+                Remove book from library
+            </Button>
         </Container>
     )
 }

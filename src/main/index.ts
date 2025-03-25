@@ -2,7 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { BookData, getBooks, initDb, upsertBook } from './database'
+import { BookData, getBooks, initDb, removeBook, upsertBook } from './database'
 
 function createWindow(): void {
   // Create the browser window.
@@ -71,6 +71,10 @@ app.whenReady().then(() => {
       book.review
     );
   });
+
+  ipcMain.handle('remove-book', (_, bookKey: string) => {
+    return removeBook(bookKey)
+  })
 
   createWindow()
 

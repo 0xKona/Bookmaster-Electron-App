@@ -100,8 +100,14 @@ const upsertBook = (
         status,
         favorite ? 1 : 0,
         rated,
-        review
+        review,
       );
   };
 
-export { initDb, getBooks, upsertBook };
+const removeBook = (bookKey: string) => {
+  return db.prepare(`
+    DELETE FROM books WHERE key=?;  
+  `).run(bookKey,)
+}
+
+export { initDb, getBooks, upsertBook, removeBook };

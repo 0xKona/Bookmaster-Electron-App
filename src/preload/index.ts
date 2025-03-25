@@ -5,7 +5,8 @@ import { BookData } from '../main/database';
 // Custom APIs for renderer
 const api = {
   getBooks: () => ipcRenderer.invoke('get-books'),
-  upsertBook: (book: BookData) => ipcRenderer.invoke('upsert-book', book)
+  upsertBook: (book: BookData) => ipcRenderer.invoke('upsert-book', book),
+  removeBook: (bookKey: string) => ipcRenderer.invoke('remove-book', bookKey) 
 };
 
 // Use `contextBridge` APIs to expose Electron APIs to

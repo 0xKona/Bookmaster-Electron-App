@@ -59,6 +59,18 @@ export const loadBooks = createAsyncThunk<BookData[]>(
             return rejectWithValue("Failed to load library")
         }
     }
+);
+
+export const removeBook = createAsyncThunk(
+    'books/removeBook',
+    async (bookKey: string, { dispatch, rejectWithValue }) => {
+        try {
+            await window.api.removeBook(bookKey);
+            dispatch(loadBooks())
+        } catch (error: any) {
+            rejectWithValue(`Error removing book`)
+        }
+    }
 )
 
 const librarySlice = createSlice({
@@ -66,6 +78,18 @@ const librarySlice = createSlice({
     initialState,
     reducers: {},
     extraReducers: (builder) => {
+        // Remove Book
+        builder.addCase(removeBook.pending, (state) => {
+            state.loading = true;
+            state.error = null;
+        });
+        builder.addCase(removeBook.fulfilled, (state) => {
+            state.loading = false;
+        });
+        builder.addCase(removeBook.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.payload as string || "Error removing book"
+        })
         // Add Book
         builder.addCase(addNewBook.pending, (state) => {
             state.loading = true;
