@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export type NavOptionType = 'search' | 'library' | 'read' | 'bad';
+export type NavOptionType = 'search' | 'library' | 'read' | 'bad' | 'favorites';
 
 export interface NavState {
     currentNav: NavOptionType;

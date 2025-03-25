@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-import { IoLibraryOutline, IoSearch, IoCheckmark, IoClose } from "react-icons/io5";
+import { IoLibraryOutline, IoSearch, IoCheckmark, IoClose, IoHeart } from "react-icons/io5";
 
 import MenuItem from "./menu-item";
 import { NavOptionType } from "@renderer/store/slices/nav";
@@ -17,7 +17,8 @@ const NavBar = () => {
         { name: "Search", icon: <IoSearch size={40}/>, value: "search"},
         { name: "Library", icon: <IoLibraryOutline size={40} />, value: "library"},
         { name: "Read Books", icon: <IoCheckmark size={40} />, value: "read"},
-        { name: "Bad Books", icon: <IoClose size={40} />, value: "bad"}
+        { name: "Bad Books", icon: <IoClose size={40} />, value: "bad"},
+        { name: "Favorites", icon: <IoHeart size={40}/>, value: "favorites"}
     ]
 
     return (

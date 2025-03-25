@@ -1,19 +1,19 @@
 import { useSelector } from "react-redux";
 import { RootState } from "@renderer/store/store";
 import SearchPage from "./book-search";
-import LibraryHome from "./library";
-import ReadBooksHome from "./read-books";
-import BadBooks from "./bad-books";
+import BookView from "@renderer/components/book-view";
 
 const ScreenRouter = () => {
 
     const { currentNav } = useSelector((state: RootState) => state.nav);
+    const { books } = useSelector((state: RootState) => state.library);
 
     switch (currentNav) {
         case "search": return ( <SearchPage /> );
-        case "library": return ( <LibraryHome /> );
-        case "read": return ( <ReadBooksHome /> );
-        case "bad": return ( <BadBooks /> ); 
+        case "library": return ( <BookView books={books}/> );
+        case "read": return (<BookView books={books} filter="READ"/> );
+        case "bad": return ( <BookView books={books} filter="BAD"/> ); 
+        case "favorites": return ( <BookView books={books} filter="FAVORITES"/> ); 
 
         default: return ( <SearchPage /> );
     }

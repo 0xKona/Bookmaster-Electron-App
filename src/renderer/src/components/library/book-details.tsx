@@ -1,13 +1,14 @@
 import { BookData, BookStatus, bookStatusTypes } from "@renderer/types/book"
 import styled from "styled-components";
 import BookImage from "../book-image";
-import { Button, Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
+import { Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@renderer/store/store";
 import { removeBook, updateBook } from "@renderer/store/slices/library";
 import Favorite from '@mui/icons-material/Favorite';
 import FavoriteBorder from '@mui/icons-material/Favorite';
 import React from "react";
+import ConfirmButton from "../utils/delete-book-button";
 
 interface Props {
     closeDetails: () => void
@@ -50,6 +51,15 @@ const LibraryDetails = (props: Props) => {
         props.closeDetails()
     }
 
+    const updateReview = (event: React.ChangeEvent<HTMLInputElement>) => {
+        // console.log(event.target.value);
+        // TODO - Refactor and optimize, this is hella bad
+        const updated: BookData = getClone();
+        updated.review = event.target.value;
+        sendUpdate(updated)
+        setBookData(updated)
+    };
+
     const sendUpdate = (updatedBook: BookData) => {
         dispatch(updateBook(updatedBook))
     }
@@ -86,15 +96,23 @@ const LibraryDetails = (props: Props) => {
                     <TextField 
                         label="Review / Notes"
                         placeholder="Write review or notes here"
+                        value={bookData.review}
                         fullWidth
                         multiline
                         minRows={10}
+                        onChange={updateReview}
                     />
                 </HeroDetails>
             </HeroSection>
-            <Button variant="contained" color="error" onClick={handleRemoveBook}>
+            <ConfirmButton
+                variant="contained"
+                color="error"
+                title="Remove book?"
+                desc="Remove book from library and lose all data. This action cannot be undone."
+                onConfirm={handleRemoveBook}
+            >
                 Remove book from library
-            </Button>
+            </ConfirmButton>
         </Container>
     )
 }

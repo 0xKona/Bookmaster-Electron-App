@@ -1,9 +1,7 @@
 import LibraryDetails from "@renderer/components/library/book-details";
 import BookCard from "@renderer/components/library/library-book-card";
-import { RootState } from "@renderer/store/store";
 import { BookData } from "@renderer/types/book";
 import React from "react";
-import { useSelector } from "react-redux";
 import styled from "styled-components";
 
 interface DetailsState {
@@ -11,9 +9,25 @@ interface DetailsState {
     book: BookData | null;
 }
 
-const LibraryHome = () => {
+type FilterType = 'READ' | 'BAD' | 'FAVORITES';
 
-    const { books } = useSelector((state: RootState) => state.library);
+interface Props {
+    books: BookData[];
+    filter?: FilterType;
+}
+
+const filterBooks = (books: BookData[], filter: FilterType): BookData[] => {
+    return books.filter(book => {
+        if (filter === "READ") return book.status === "READ";
+        if (filter === "BAD") return book.status === "BAD";
+        if (filter === "FAVORITES") return book.favorite;
+        return false;
+    });
+};
+
+const BookView = (props: Props) => {
+
+    const { books } = props;
     const [details, setDetails] = React.useState<DetailsState>({open: false, book: null});
 
     const handleCloseDetails = () => {
@@ -24,6 +38,8 @@ const LibraryHome = () => {
         setDetails({open: true, book})
     }
 
+    const filteredBooks = props.filter ? filterBooks(books, props.filter) : books;
+
     return (
         <Container>
             { details.open && details.book != null ? (
@@ -32,7 +48,7 @@ const LibraryHome = () => {
                 <>
                     <div>Library</div>
                     <BooksWrapper>
-                        { books.map((book: BookData) => (
+                        { filteredBooks.map((book: BookData) => (
                             <BookCard book={book} openDetails={handleOpenDetails}/>
                         ))}
                     </BooksWrapper>
@@ -56,4 +72,4 @@ const BooksWrapper = styled.div`
     background-color: green;
 `
 
-export default LibraryHome;
+export default BookView;
