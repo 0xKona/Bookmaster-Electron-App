@@ -34,7 +34,7 @@ const Container = styled.div<{ isSelected: boolean }>`
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: ${props => props.isSelected ? "pink" : "none"};
+    background-color: ${props => props.isSelected ? "#FA4EAB" : "none"};
 `
 
 export default MenuItem;

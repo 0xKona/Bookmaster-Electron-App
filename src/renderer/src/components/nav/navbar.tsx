@@ -38,7 +38,7 @@ const Container = styled.div`
     left: 0;
     height: 100vh;
     min-width: 100px;
-    background-color: darkblue;
+    background-color: #323232;
     display: flex;
     flex-direction: column;
     z-index: 999; /* Makes sure it stays on top of other elements */

@@ -12,12 +12,10 @@ interface Props {
 
 const SearchResultCard = ({ book }: Props) => {
   const { title, author_name, cover_edition } = book;
-
   const { books } = useSelector((state: RootState) => state.library);
-
   const dispatch = useDispatch<AppDispatch>();
 
-  const handleAddToList = async() => {
+  const handleAddToList = async () => {
     if (!title || !author_name) return;
     dispatch(addNewBook(book));
   };
@@ -26,78 +24,83 @@ const SearchResultCard = ({ book }: Props) => {
 
   return (
     <Container>
-      <ContentWrapper>
-        <BookImage title={title} cover_edition={cover_edition} size="M" height={120}/>
-        <TextContainer>
-          <Title>{title}</Title>
-          <Author>{author_name}</Author>
-        </TextContainer>
-      </ContentWrapper>
+      <BookImage title={title} cover_edition={cover_edition} size="M" width={200} />
+      <TextContainer>
+        <Title>{title}</Title>
+        <Author>{author_name}</Author>
+      </TextContainer>
       <ButtonContainer>
-        { inLibrary ? (
-            <Button variant="contained" disabled color="success">In Library</Button>
-          ) : (
-            <Button variant="outlined" onClick={handleAddToList}>
-              Add To List
-            </Button>
-          )
-        }
+        {inLibrary ? (
+          <Button
+            variant="contained"
+            disabled
+            fullWidth
+            size="small"
+            sx={{
+              backgroundColor: '#2e7d32', // MUI's default "success.main"
+              color: '#fff',
+              opacity: 1, // override default dimmed look
+              '&.Mui-disabled': {
+                backgroundColor: '#2e7d32',
+                color: '#fff',
+              }
+            }}
+          >
+            In Library
+          </Button>
+        ) : (
+          <Button variant="outlined" onClick={handleAddToList} size="small">
+            Add To List
+          </Button>
+        )}
       </ButtonContainer>
     </Container>
   );
 };
 
 const Container = styled.div`
-  width: 100%;
-  max-width: 800px;
-  padding: 1rem;
-  border-radius: 8px;
+  width: 200px;
+  padding: 5px;
+  padding-top: 0;
+  border-radius: 10px;
   border: 1px solid #444;
   background-color: #1e1e1e;
   color: #fff;
 
   display: flex;
-  justify-content: space-between; /* Push left content and button apart */
+  flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin: 5px 0;
+  text-align: center;
 
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    border-color: #1e88e5;
+    transform: translateY(-3px);
   }
 `;
 
-const ContentWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex: 1; /* Take up remaining space */
-`;
-
-const ButtonContainer = styled.div`
-  flex-shrink: 0; /* Prevent it from shrinking */
-`;
-
 const TextContainer = styled.div`
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
 `;
 
 const Title = styled.h3`
-  font-size: 1.25rem;
+  font-size: 1rem;
   margin: 0;
   color: #fff;
 `;
 
 const Author = styled.p`
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   margin: 0;
   color: #aaa;
+`;
+
+const ButtonContainer = styled.div`
+  margin-top: auto;
 `;
 
 export default SearchResultCard;

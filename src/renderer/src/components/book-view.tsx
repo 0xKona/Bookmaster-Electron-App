@@ -1,7 +1,9 @@
 import LibraryDetails from "@renderer/components/library/book-details";
 import BookCard from "@renderer/components/library/library-book-card";
+import { RootState } from "@renderer/store/store";
 import { BookData } from "@renderer/types/book";
 import React from "react";
+import { useSelector } from "react-redux";
 import styled from "styled-components";
 
 interface DetailsState {
@@ -28,7 +30,14 @@ const filterBooks = (books: BookData[], filter: FilterType): BookData[] => {
 const BookView = (props: Props) => {
 
     const { books } = props;
+
     const [details, setDetails] = React.useState<DetailsState>({open: false, book: null});
+
+    const { currentNav } = useSelector((state: RootState) => state.nav)
+
+    React.useEffect(() => {
+        handleCloseDetails()
+    }, [currentNav])
 
     const handleCloseDetails = () => {
         setDetails({open: false, book: null})
@@ -45,14 +54,11 @@ const BookView = (props: Props) => {
             { details.open && details.book != null ? (
                 <LibraryDetails closeDetails={handleCloseDetails} bookData={details.book}/>
             ) : (
-                <>
-                    <div>Library</div>
-                    <BooksWrapper>
-                        { filteredBooks.map((book: BookData) => (
-                            <BookCard book={book} openDetails={handleOpenDetails}/>
-                        ))}
-                    </BooksWrapper>
-                </>
+                <BooksWrapper>
+                    { filteredBooks.map((book: BookData) => (
+                        <BookCard book={book} openDetails={handleOpenDetails}/>
+                    ))}
+                </BooksWrapper>
             )}
         </Container>
 
@@ -69,7 +75,6 @@ const BooksWrapper = styled.div`
     display: flex;
     flex-wrap: wrap;
     min-width: 100%;
-    background-color: green;
 `
 
 export default BookView;

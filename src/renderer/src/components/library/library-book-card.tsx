@@ -15,12 +15,10 @@ const BookCard = (props: Props) => {
     }
 
     return (
-        <Container>
+        <Container onClick={handleOpenDetails}>
             <BookImage title={book.title} cover_edition={book.cover_edition} size="L" height={300}/>
             <TitleText>{book.title}</TitleText>
-            <p>{book.author_name}</p>
-            <button onClick={handleOpenDetails}>Details</button>
-
+            <AuthorText>{book.author_name}</AuthorText>
         </Container>
     )
 }
@@ -29,7 +27,18 @@ const Container = styled.div`
     width: 200px;
     max-height: 600px;
     margin: 10px;
-    background-color: orange;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+`
+
+const AuthorText = styled.p`
+    margin-bottom: 10px;
 `
 
 const TitleText = styled.p`

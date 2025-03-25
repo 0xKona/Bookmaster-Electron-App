@@ -1,7 +1,7 @@
 import { BookData, BookStatus, bookStatusTypes } from "@renderer/types/book"
 import styled from "styled-components";
 import BookImage from "../book-image";
-import { Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
+import { Button, Checkbox, MenuItem, Rating, Select, SelectChangeEvent, TextField } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@renderer/store/store";
 import { removeBook, updateBook } from "@renderer/store/slices/library";
@@ -9,6 +9,7 @@ import Favorite from '@mui/icons-material/Favorite';
 import FavoriteBorder from '@mui/icons-material/Favorite';
 import React from "react";
 import ConfirmButton from "../utils/delete-book-button";
+import { IoArrowBackOutline } from "react-icons/io5";
 
 interface Props {
     closeDetails: () => void
@@ -17,6 +18,7 @@ interface Props {
 
 const LibraryDetails = (props: Props) => {
 
+    
     const [bookData, setBookData] = React.useState<BookData>(props.bookData);
 
     const dispatch = useDispatch<AppDispatch>();
@@ -39,7 +41,6 @@ const LibraryDetails = (props: Props) => {
 
     const updateFavorite = (event: React.ChangeEvent<HTMLInputElement>) => {
         const isChecked = event.target.checked;
-        console.log("Is Checked: ", isChecked)
         const updated: BookData = getClone();
         updated.favorite = isChecked;
         sendUpdate(updated)
@@ -52,8 +53,6 @@ const LibraryDetails = (props: Props) => {
     }
 
     const updateReview = (event: React.ChangeEvent<HTMLInputElement>) => {
-        // console.log(event.target.value);
-        // TODO - Refactor and optimize, this is hella bad
         const updated: BookData = getClone();
         updated.review = event.target.value;
         sendUpdate(updated)
@@ -64,33 +63,74 @@ const LibraryDetails = (props: Props) => {
         dispatch(updateBook(updatedBook))
     }
 
-    // For favorite checkbox
     const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
     return (
         <Container>
-            <button onClick={props.closeDetails}>return</button>
+            <Button 
+                onClick={props.closeDetails} 
+                sx={{ 
+                    mb: 2, 
+                    color: '#FFF2F9', 
+                    borderColor: '#FA4EAB',
+                    '&:hover': { backgroundColor: '#FA4EAB', color: '#323232' }
+                }}
+                variant="outlined"
+            >
+                <IoArrowBackOutline size={15} style={{ marginRight: 10 }}/>return
+            </Button>
             <HeroSection>
                 <BookImage title={bookData.title} cover_edition={bookData.cover_edition} size="L" height={600}/>
                 <HeroDetails>
-                    <TitleText>{bookData.title}</TitleText>
-                    <Checkbox {...label} icon={<FavoriteBorder />} checkedIcon={<Favorite />} checked={bookData.favorite} onChange={updateFavorite}/>
+                    <TitleWrapper>
+                        <TitleText>{bookData.title}</TitleText>
+                        <Checkbox 
+                            {...label} 
+                            icon={<FavoriteBorder />} 
+                            checkedIcon={<Favorite />} 
+                            checked={bookData.favorite} 
+                            onChange={updateFavorite}
+                            sx={{
+                                color: '#FFF2F9',
+                                '&.Mui-checked': {
+                                    color: '#FA4EAB',
+                                }
+                            }}
+                        />
+                    </TitleWrapper>
                     <AuthorText>{bookData.author_name}</AuthorText>
                     <Rating
                         name="simple-controlled"
                         value={bookData.rated}
                         onChange={updateRating}
+                        sx={{
+                            color: '#FA4EAB',
+                            '& .MuiRating-iconEmpty': {
+                                color: '#FFF2F9', // white for unselected stars
+                            },
+                        }}
                     />
-                    {/* TODO : Refactor into reusable component */}
                     <Select
                         labelId="demo-simple-select-label"
                         id="demo-simple-select"
                         value={bookData.status}
-                        label="Status"
                         onChange={updateStatus}
+                        sx={{
+                            color: '#FFF2F9',
+                            borderColor: '#FA4EAB',
+                            '& .MuiOutlinedInput-notchedOutline': {
+                                borderColor: '#FA4EAB',
+                            },
+                            '&:hover .MuiOutlinedInput-notchedOutline': {
+                                borderColor: '#FE83C6',
+                            },
+                            '& .MuiSvgIcon-root': {
+                                color: '#FE83C6',
+                            }
+                        }}
                     >
                         {bookStatusTypes.map((status: BookStatus) => (
-                            <MenuItem value={status}>{status}</MenuItem>
+                            <MenuItem key={status} value={status}>{status}</MenuItem>
                         ))}
                     </Select>
                     <TextField 
@@ -101,10 +141,22 @@ const LibraryDetails = (props: Props) => {
                         multiline
                         minRows={10}
                         onChange={updateReview}
+                        sx={{
+                            input: { color: '#FFF2F9' },
+                            textarea: { color: '#FFF2F9' },
+                            label: { color: '#FE83C6' },
+                            '& label.Mui-focused': { color: '#FA4EAB' },
+                            '& .MuiOutlinedInput-root': {
+                                '& fieldset': { borderColor: '#FA4EAB' },
+                                '&:hover fieldset': { borderColor: '#FE83C6' },
+                                '&.Mui-focused fieldset': { borderColor: '#FA4EAB' },
+                            },
+                        }}
                     />
                 </HeroDetails>
             </HeroSection>
             <ConfirmButton
+                style={{ marginTop: 50 }}
                 variant="contained"
                 color="error"
                 title="Remove book?"
@@ -121,22 +173,34 @@ const Container = styled.div`
     width: 100%;
     margin-top: 50px;
     padding: 20px;
-    background-color: #aaa59d;
+    /* Removed background to use parent dark color */
+`
+
+const TitleWrapper = styled.div`
+    display: flex;
 `
 
 const HeroSection = styled.div`
     display: flex;
     width: 100%;
+    /* flex-wrap: wrap; */
 `
 
 const HeroDetails = styled.div`
     margin-left: 20px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 `
 
 const TitleText = styled.h1`
     font-weight: bolder;
+    color: #FFF2F9;
 `
-const AuthorText = styled.h2``
 
-export default LibraryDetails
+const AuthorText = styled.h2`
+    color: #FFF2F9;
+`
+
+export default LibraryDetails;

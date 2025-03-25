@@ -19,15 +19,40 @@ const SearchPage = () => {
         dispatch(fetchBooks())
     }
 
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === "Enter") {
+            handleClickSearch();
+        }
+    }
+
     return (
         <>
             <SearchField>
-                <TextField 
-                    id="outlined-basic" 
-                    label="Search books" 
-                    variant="outlined" 
-                    onChange={handleSearchChange}
-                />
+            <TextField 
+                id="outlined-basic" 
+                label="Search books" 
+                variant="outlined" 
+                onChange={handleSearchChange}
+                onKeyDown={handleKeyDown}
+                sx={{
+                    input: { color: 'white' },
+                    label: { color: 'white' },
+                    '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                            borderColor: 'white',
+                        },
+                        '&:hover fieldset': {
+                            borderColor: 'white',
+                        },
+                        '&.Mui-focused fieldset': {
+                            borderColor: 'white',
+                        },
+                    },
+                    '& label.Mui-focused': {
+                        color: 'white',
+                    }
+                }}
+            />
                 <Button variant="contained" onClick={handleClickSearch}>Search</Button>
             </SearchField>
             <ResultsContainer>
@@ -46,11 +71,15 @@ const SearchPage = () => {
 
 const SearchField = styled.div`
     display: flex;
+    padding: 30px;
 `
 
 const ResultsContainer = styled.div`
-    /* background-color: orange; */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
     margin: 20px;
+    justify-content: flex-start;
 `
 
 export default SearchPage;
