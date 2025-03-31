@@ -28,6 +28,47 @@ export interface BookData {
     review: string;
 }
 
+
+type SettingName = 'sort_by'; // Add more as needed
+interface UpdateSettingPayload {
+  settingName: SettingName;
+  settingValue: any;
+}
+interface Setting {
+  key: SettingName;
+  value: any;
+}
+
+const handleSettingsInitialization = () => {
+  // Step 1: Ensure settings table exists
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    )
+  `).run();
+
+  // Step 2: Define all default settings (add new keys here over time)
+  const defaultSettings = [
+    { key: 'sort_by', value: 'title' },
+    // Add more as needed
+  ];
+
+  // Step 3: Insert any missing settings (does NOT overwrite existing ones)
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)
+  `);
+
+  const insertMany = db.transaction((settings) => {
+    for (const setting of settings) {
+      insert.run(setting.key, setting.value);
+    }
+  });
+
+  insertMany(defaultSettings);
+  console.log("Settings table checked/initialized.");
+};
+
 // Initialize the database
 const initDb = () => {
     db.prepare(`
@@ -42,6 +83,25 @@ const initDb = () => {
             review TEXT
         )
     `).run();
+    handleSettingsInitialization();
+};
+
+const updateSetting = (payload: UpdateSettingPayload) => {
+  console.log("[DATABASE]: Request to update setting: ", payload)
+  db.prepare(`
+    INSERT INTO settings (key, value)
+    VALUES (?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+  `).run(payload.settingName, payload.settingValue);
+};
+
+const getSetting = (key: SettingName): any => {
+  console.log("[DATABASE]: Request to get setting: ", key);
+  const row = db.prepare('SELECT key, value FROM settings WHERE key = ?').get(key);
+  console.log("Row: ", row)
+  const result: Setting = {key: row?.key ?? null, value: row?.value ?? null}
+  console.log("[DATABASE]: Get Setting Result: ", result)
+  return result;
 };
 
 // Function to fetch all books
@@ -110,4 +170,5 @@ const removeBook = (bookKey: string) => {
   `).run(bookKey,)
 }
 
-export { initDb, getBooks, upsertBook, removeBook };
+export { initDb, getBooks, upsertBook, removeBook, updateSetting, getSetting };
+export type { SettingName, UpdateSettingPayload }

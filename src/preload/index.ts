@@ -1,12 +1,14 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { electronAPI } from '@electron-toolkit/preload';
-import { BookData } from '../main/database';
+import { BookData, SettingName, UpdateSettingPayload } from '../main/database';
 
 // Custom APIs for renderer
 const api = {
   getBooks: () => ipcRenderer.invoke('get-books'),
   upsertBook: (book: BookData) => ipcRenderer.invoke('upsert-book', book),
-  removeBook: (bookKey: string) => ipcRenderer.invoke('remove-book', bookKey) 
+  removeBook: (bookKey: string) => ipcRenderer.invoke('remove-book', bookKey),
+  updateSetting: (payload: UpdateSettingPayload) => ipcRenderer.invoke('update-setting', payload),
+  getSetting: (payload: SettingName) => ipcRenderer.invoke('get-setting', payload)
 };
 
 // Use `contextBridge` APIs to expose Electron APIs to

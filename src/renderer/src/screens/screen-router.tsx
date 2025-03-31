@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 import { RootState } from "@renderer/store/store";
 import SearchPage from "./book-search";
-import BookView from "@renderer/components/book-view";
+import BookView from "@renderer/components/main-book-view";
 
 const ScreenRouter = () => {
 

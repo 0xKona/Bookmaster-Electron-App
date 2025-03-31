@@ -5,6 +5,8 @@ export interface Api {
   getBooks: () => Promise<BookData[]>;
   upsertBook: (book: BookData) => Promise<void>;
   removeBook: (bookKey: string) => Promise<void>;
+  updateSetting: (payload: UpdateSettingPayload) => Promise<void>;
+  getSetting: (payload: SettingName) => Promise<setting>
 }
 
 declare global {

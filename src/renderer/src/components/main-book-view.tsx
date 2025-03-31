@@ -1,10 +1,12 @@
 import { FormControl, InputLabel, MenuItem, Select, SelectChangeEvent } from "@mui/material";
 import LibraryDetails from "@renderer/components/library/book-details";
 import BookCard from "@renderer/components/library/library-book-card";
-import { RootState } from "@renderer/store/store";
+import { SortBy, updateSetting } from "@renderer/store/slices/settings";
+import { AppDispatch, RootState } from "@renderer/store/store";
 import { BookData } from "@renderer/types/book";
+import { UpdateSettingPayload } from "@renderer/types/settings";
 import React from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
 
 interface DetailsState {
@@ -19,7 +21,7 @@ interface Props {
     filter?: FilterType;
 }
 
-type SortBy = "author" | "title";
+// type SortBy = "author" | "title";
 
 const sortByOptions: SortBy[] = ["author", "title"];
 
@@ -37,9 +39,12 @@ const BookView = (props: Props) => {
     const { books } = props;
 
     const [details, setDetails] = React.useState<DetailsState>({open: false, book: null});
-    const [sortBy, setSortBy] = React.useState<SortBy>("author");
 
-    const { currentNav } = useSelector((state: RootState) => state.nav)
+    const { sortBy } = useSelector((state: RootState) => state.settings)
+
+    const { currentNav } = useSelector((state: RootState) => state.nav);
+
+    const dispatch = useDispatch<AppDispatch>();
 
     React.useEffect(() => {
         handleCloseDetails()
@@ -54,7 +59,11 @@ const BookView = (props: Props) => {
     }
 
     const handleSortByChange = (event: SelectChangeEvent) => {
-        setSortBy(event.target.value as SortBy);
+        const payload: UpdateSettingPayload = {
+            settingName: 'sort_by', 
+            settingValue: event.target.value as SortBy
+        }
+        dispatch(updateSetting(payload))
     }
 
     const filteredAndSortedBooks = React.useMemo(() => {

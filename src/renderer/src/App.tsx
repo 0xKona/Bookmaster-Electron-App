@@ -5,13 +5,21 @@ import React from "react"
 import { useDispatch } from "react-redux"
 import { AppDispatch } from "./store/store"
 import { loadBooks } from "./store/slices/library"
+import { loadSetting } from "./store/slices/settings"
 
 const App = (): JSX.Element => {
 
   const dispatch = useDispatch<AppDispatch>();
 
+  const initializeSettings = () => {
+    dispatch(loadSetting("sort_by"))
+    // Add more if needed / when settings are added to app
+  }
+
   React.useEffect(() => {
+    initializeSettings()
     dispatch(loadBooks())
+
   }, [])
 
   return (
