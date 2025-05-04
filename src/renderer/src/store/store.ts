@@ -3,13 +3,15 @@ import searchReducer from './slices/search';
 import navReducer from './slices/nav';
 import libraryReducer from './slices/library';
 import settingsReducer from './slices/settings';
+import customBookReducer from './slices/custom-book';
 
 export const store = configureStore({
   reducer: {
     search: searchReducer,
     nav: navReducer,
     library: libraryReducer,
-    settings: settingsReducer
+    settings: settingsReducer,
+    customBooks: customBookReducer
   },
 });
 

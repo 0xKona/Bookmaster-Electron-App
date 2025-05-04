@@ -53,7 +53,7 @@ export const loadBooks = createAsyncThunk<BookData[]>(
     'books/loadBooks',
     async (_, { rejectWithValue }) => {
         try {
-            const books: BookData[] = await window.api.getBooks()
+            const books: BookData[] = await window.api.getBooks();
             return books;
         } catch (error: any) {
             return rejectWithValue("Failed to load library")

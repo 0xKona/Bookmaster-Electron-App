@@ -2,6 +2,7 @@ import fs from 'fs';
 import Database from 'better-sqlite3';
 import path from 'path';
 import { app } from 'electron';
+import crypto from 'crypto';
 
 const dbDir = path.join(app.getPath('userData'), 'bookmaster');
 const dbPath = path.join(dbDir, 'bookmaster.db');
@@ -18,7 +19,7 @@ type BookStatus = "UNREAD" | "READ" | "BAD";
 type BookRating = boolean | null;
 
 export interface BookData {
-    key: string;
+    key: string | undefined;
     title: string;
     author_name: string;
     cover_edition: string;
@@ -26,6 +27,7 @@ export interface BookData {
     favorite: boolean;
     rated: BookRating;
     review: string;
+    custom?: boolean;
 }
 
 
@@ -83,6 +85,18 @@ const initDb = () => {
             review TEXT
         )
     `).run();
+
+    // Add 'custom' column if it doesn't exist
+    const columnCheck = db.prepare(`
+      PRAGMA table_info(books)
+    `).all();
+    const hasCustomColumn = columnCheck.some(col => col.name === 'custom');
+    if (!hasCustomColumn) {
+      db.prepare(`ALTER TABLE books ADD COLUMN custom BOOLEAN DEFAULT 0`).run();
+      db.prepare(`UPDATE books SET custom = 0`).run();
+      console.log("Added 'custom' column to books table and initialized to false.");
+    }
+
     handleSettingsInitialization();
 };
 
@@ -122,47 +136,55 @@ const getBooks = () => {
  * @returns 
  */
 const upsertBook = (
-    key: string,
-    title: string,
-    author_name: string,
-    cover_edition: string | null = null,
-    status: BookStatus = 'UNREAD',
-    favorite: boolean = false,
-    rated: BookRating = null,
-    review: string = ''
-  ) => {
-    return db
-      .prepare(`
-        INSERT INTO books (
-          key,
-          title,
-          author_name,
-          cover_edition,
-          status,
-          favorite,
-          rated,
-          review
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(key) DO UPDATE SET
-          title = excluded.title,
-          author_name = excluded.author_name,
-          cover_edition = excluded.cover_edition,
-          status = excluded.status,
-          favorite = excluded.favorite,
-          rated = excluded.rated,
-          review = excluded.review
-      `)
-      .run(
+  key: string | undefined,
+  title: string,
+  author_name: string,
+  cover_edition: string | null = null,
+  status: BookStatus = 'UNREAD',
+  favorite: boolean = false,
+  rated: BookRating = null,
+  review: string = '',
+  custom: boolean = false
+) => {
+  if (!key) {
+    key = crypto.randomUUID();
+  }
+
+  return db
+    .prepare(`
+      INSERT INTO books (
         key,
         title,
         author_name,
         cover_edition,
         status,
-        favorite ? 1 : 0,
+        favorite,
         rated,
         review,
-      );
-  };
+        custom
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET
+        title = excluded.title,
+        author_name = excluded.author_name,
+        cover_edition = excluded.cover_edition,
+        status = excluded.status,
+        favorite = excluded.favorite,
+        rated = excluded.rated,
+        review = excluded.review,
+        custom = excluded.custom
+    `)
+    .run(
+      key,
+      title,
+      author_name,
+      cover_edition,
+      status,
+      favorite ? 1 : 0,
+      rated,
+      review,
+      custom ? 1 : 0,
+    );
+};
 
 const removeBook = (bookKey: string) => {
   return db.prepare(`

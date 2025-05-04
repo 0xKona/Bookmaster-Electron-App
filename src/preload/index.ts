@@ -8,7 +8,7 @@ const api = {
   upsertBook: (book: BookData) => ipcRenderer.invoke('upsert-book', book),
   removeBook: (bookKey: string) => ipcRenderer.invoke('remove-book', bookKey),
   updateSetting: (payload: UpdateSettingPayload) => ipcRenderer.invoke('update-setting', payload),
-  getSetting: (payload: SettingName) => ipcRenderer.invoke('get-setting', payload)
+  getSetting: (payload: SettingName) => ipcRenderer.invoke('get-setting', payload),
 };
 
 // Use `contextBridge` APIs to expose Electron APIs to
