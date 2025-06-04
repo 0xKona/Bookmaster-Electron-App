@@ -48,7 +48,7 @@ const LibraryDetails = (props: Props) => {
     };
 
     const handleRemoveBook = () => {
-        dispatch(removeBook(bookData.key))
+        dispatch(removeBook(bookData.key as string))
         props.closeDetails()
     }
 
@@ -80,7 +80,7 @@ const LibraryDetails = (props: Props) => {
                 <IoArrowBackOutline size={15} style={{ marginRight: 10 }}/>return
             </Button>
             <HeroSection>
-                <BookImage title={bookData.title} cover_edition={bookData.cover_edition} size="L" height={600}/>
+                <BookImage title={bookData.title} cover_edition={bookData.cover_edition} custom={bookData.custom} size="L" height={600}/>
                 <HeroDetails>
                     <TitleWrapper>
                         <TitleText>{bookData.title}</TitleText>
@@ -155,16 +155,28 @@ const LibraryDetails = (props: Props) => {
                     />
                 </HeroDetails>
             </HeroSection>
-            <ConfirmButton
-                style={{ marginTop: 50 }}
-                variant="contained"
-                color="error"
-                title="Remove book?"
-                desc="Remove book from library and lose all data. This action cannot be undone."
-                onConfirm={handleRemoveBook}
-            >
-                Remove book from library
-            </ConfirmButton>
+            <SubmitContainer>
+                <ConfirmButton
+                    style={{ height: '36.5px'}}
+                    variant="contained"
+                    color="error"
+                    title="Remove book?"
+                    desc="Remove book from library and lose all data. This action cannot be undone."
+                    onConfirm={handleRemoveBook}
+                >
+                    Remove book from library
+                </ConfirmButton>
+                <Button 
+                    onClick={props.closeDetails} 
+                    sx={{ 
+                        mb: 2, 
+                        color: '#09bc00', 
+                        borderColor: '#09bc00',
+                        '&:hover': { backgroundColor: '#09bc00', color: '#323232' }
+                    }}
+                    variant="outlined"
+                >Submit and Close</Button>
+            </SubmitContainer>
         </Container>
     )
 }
@@ -174,6 +186,13 @@ const Container = styled.div`
     margin-top: 50px;
     padding: 20px;
     /* Removed background to use parent dark color */
+`
+
+const SubmitContainer = styled.div`
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
 `
 
 const TitleWrapper = styled.div`

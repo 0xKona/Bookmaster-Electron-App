@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { loadBooks } from "./library";
 import { BookData } from "@renderer/types/book";
 
@@ -26,22 +26,11 @@ const initialState: CustomBookState = {
     loading: false
 };
 
-const submitNewCustomBook = createAsyncThunk(
+export const submitNewCustomBook = createAsyncThunk(
     'customBook/addBook',
     async (book: BookData, { dispatch, rejectWithValue }) => {
         try {
-            const bookData: BookData = {
-                key: book.key,
-                title: book.title,
-                author_name: book.author_name,
-                cover_edition: book.cover_edition,
-                status: "UNREAD",
-                favorite: false,
-                rated: null,
-                review: ""
-            }
-
-            await window.api.upsertBook(bookData);
+            await window.api.upsertBook(book);
             dispatch(loadBooks())
         } catch (error: any) {
             rejectWithValue(`Error adding ${book.title}`)
@@ -52,7 +41,14 @@ const submitNewCustomBook = createAsyncThunk(
 const customBookSlice = createSlice({
     name: "CUSTOM_BOOKS",
     initialState,
-    reducers: {},
+    reducers: {
+        openAddCustomBook(state) {
+            state.open = true;
+        },
+        closeAddCustomBook(state) {
+            state.open = false;
+        }
+    },
     extraReducers: (builder) => {
        // Add Book
                builder.addCase(submitNewCustomBook.pending, (state) => {
@@ -69,5 +65,5 @@ const customBookSlice = createSlice({
     }
 });
 
-export const { } = customBookSlice.actions;
+export const { openAddCustomBook, closeAddCustomBook } = customBookSlice.actions;
 export default customBookSlice.reducer;

@@ -6,16 +6,19 @@ interface Props {
     size: 'S' | 'M' | 'L';
     width?: number;
     height?: number;
+    custom?: boolean;
 }
 
 const BookImage = (props: Props) => {
 
-    const { title, cover_edition, size} = props
+    const { title, cover_edition, size, custom} = props
 
-    const coverUrl = cover_edition
+    
+    
+    const coverUrl = custom ? cover_edition : cover_edition
     ? `https://covers.openlibrary.org/b/olid/${cover_edition}-${size}.jpg`
     : 'https://placehold.co/128x192?text=No+Cover';
-
+    console.log(`Book: ${title}, COVER URL: ${coverUrl}, custom: ${custom}`)
     return (
         <CoverImage src={coverUrl} alt={`Cover of ${title}`} width={props.width} height={props.height}/>
     )

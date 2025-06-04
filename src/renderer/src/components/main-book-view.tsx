@@ -1,6 +1,7 @@
-import { FormControl, InputLabel, MenuItem, Select, SelectChangeEvent } from "@mui/material";
+import { Button, FormControl, InputLabel, MenuItem, Select, SelectChangeEvent } from "@mui/material";
 import LibraryDetails from "@renderer/components/library/book-details";
 import BookCard from "@renderer/components/library/library-book-card";
+import { openAddCustomBook } from "@renderer/store/slices/custom-book";
 import { SortBy, updateSetting } from "@renderer/store/slices/settings";
 import { AppDispatch, RootState } from "@renderer/store/store";
 import { BookData } from "@renderer/types/book";
@@ -8,6 +9,7 @@ import { UpdateSettingPayload } from "@renderer/types/settings";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
+import AddCustomBook from "./custom-books";
 
 interface DetailsState {
     open: boolean;
@@ -40,15 +42,19 @@ const BookView = (props: Props) => {
 
     const [details, setDetails] = React.useState<DetailsState>({open: false, book: null});
 
-    const { sortBy } = useSelector((state: RootState) => state.settings)
+    const { settings: {sortBy}, nav: {currentNav}, customBooks: {open} } = useSelector((state: RootState) => state)
 
-    const { currentNav } = useSelector((state: RootState) => state.nav);
+    // const { currentNav } = useSelector((state: RootState) => state.nav);
 
     const dispatch = useDispatch<AppDispatch>();
 
     React.useEffect(() => {
         handleCloseDetails()
     }, [currentNav])
+
+    const handleOpenAddCustomBook = () => {
+        dispatch(openAddCustomBook())
+    }
 
     const handleCloseDetails = () => {
         setDetails({open: false, book: null})
@@ -83,50 +89,69 @@ const BookView = (props: Props) => {
             { details.open && details.book != null ? (
                 <LibraryDetails closeDetails={handleCloseDetails} bookData={details.book}/>
             ) : (
-                <>
-                    <FormControl variant="standard" sx={{ m: 1, minWidth: 120 }}>
-                        <InputLabel 
-                            id="sort-select-label" 
-                            sx={{ color: '#FE83C6' }} // pink accent for label
-                        >
-                            Sort By
-                        </InputLabel>
-                        <Select
-                            labelId="sort-select-label"
-                            value={sortBy}
-                            onChange={handleSortByChange}
-                            label="Sort By"
-                            sx={{
-                                color: '#FFFFFF', // white text
-                                '& .MuiSelect-icon': {
-                                    color: '#FE83C6', // pink icon
-                                },
-                                '&::before': {
-                                    borderBottom: '1px solid #FA4EAB', // pink underline
-                                },
-                                '&:hover::before': {
-                                    borderBottom: '2px solid #FE83C6', // brighter pink on hover
-                                },
-                                '&::after': {
-                                    borderBottom: '2px solid #FE83C6', // underline when focused
-                                }
-                            }}
-                        >
-                            {sortByOptions.map((sortByOption: SortBy) => (
-                                <MenuItem 
-                                    key={sortByOption}
-                                    value={sortByOption}
+                <> 
+                { open ? (
+                    <AddCustomBook />
+                ) : (
+                    <>
+                        <OptionsContainer>
+                            <FormControl variant="standard" sx={{ m: 1, minWidth: 120 }}>
+                                <InputLabel 
+                                    id="sort-select-label" 
+                                    sx={{ color: '#FE83C6' }} // pink accent for label
                                 >
-                                    {sortByOption[0].toUpperCase() + sortByOption.slice(1)}
-                                </MenuItem>
+                                    Sort By
+                                </InputLabel>
+                                <Select
+                                    labelId="sort-select-label"
+                                    value={sortBy}
+                                    onChange={handleSortByChange}
+                                    label="Sort By"
+                                    sx={{
+                                        color: '#FFFFFF', // white text
+                                        '& .MuiSelect-icon': {
+                                            color: '#FE83C6', // pink icon
+                                        },
+                                        '&::before': {
+                                            borderBottom: '1px solid #FA4EAB', // pink underline
+                                        },
+                                        '&:hover::before': {
+                                            borderBottom: '2px solid #FE83C6', // brighter pink on hover
+                                        },
+                                        '&::after': {
+                                            borderBottom: '2px solid #FE83C6', // underline when focused
+                                        }
+                                    }}
+                                >
+                                    {sortByOptions.map((sortByOption: SortBy) => (
+                                        <MenuItem 
+                                            key={sortByOption}
+                                            value={sortByOption}
+                                        >
+                                            {sortByOption[0].toUpperCase() + sortByOption.slice(1)}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <Button 
+                                onClick={handleOpenAddCustomBook} 
+                                sx={{ 
+                                    mb: 2, 
+                                    color: '#FFF2F9', 
+                                    borderColor: '#FA4EAB',
+                                    '&:hover': { backgroundColor: '#FA4EAB', color: '#323232' }
+                                }}
+                                variant="outlined"
+                            >Add Custom Book</Button>
+                        </OptionsContainer>
+                        <BooksWrapper>
+                            { filteredAndSortedBooks.map((book: BookData) => (
+                                <BookCard key={book.key} book={book} openDetails={handleOpenDetails} />
                             ))}
-                        </Select>
-                    </FormControl>
-                    <BooksWrapper>
-                        { filteredAndSortedBooks.map((book: BookData) => (
-                            <BookCard key={book.key} book={book} openDetails={handleOpenDetails} />
-                        ))}
-                    </BooksWrapper>
+                        </BooksWrapper>
+                    </>
+                    )  
+                }
                 </>
             )}
         </Container>
@@ -138,6 +163,13 @@ const Container = styled.div`
     width: 100%;
     flex-grow: 1;
     padding: 2% 0 0 5%;
+`
+
+const OptionsContainer = styled.div`
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding-right: 10%;
 `
 
 const BooksWrapper = styled.div`

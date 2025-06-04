@@ -16,7 +16,7 @@ const BookCard = (props: Props) => {
 
     return (
         <Container onClick={handleOpenDetails}>
-            <BookImage title={book.title} cover_edition={book.cover_edition} size="L" height={300}/>
+            <BookImage title={book.title} cover_edition={book.cover_edition} custom={book.custom} size="L" height={300}/>
             <TitleText>{book.title}</TitleText>
             <AuthorText>{book.author_name}</AuthorText>
         </Container>

@@ -146,7 +146,7 @@ const upsertBook = (
   review: string = '',
   custom: boolean = false
 ) => {
-  if (!key) {
+  if (!key || key == undefined) {
     key = crypto.randomUUID();
   }
 
