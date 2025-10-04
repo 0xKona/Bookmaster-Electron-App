@@ -18,6 +18,7 @@ const App = (): JSX.Element => {
   React.useEffect(() => {
     initializeSettings()
     dispatch(loadBooks())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

@@ -11,13 +11,13 @@ const ScreenRouter = (): JSX.Element => {
     case 'search':
       return <SearchPage />
     case 'library':
-      return <BookView books={books} />
+      return <BookView books={books} screen="library" />
     case 'read':
-      return <BookView books={books} filter="READ" />
+      return <BookView books={books} screen="read" />
     case 'bad':
-      return <BookView books={books} filter="BAD" />
+      return <BookView books={books} screen="bad" />
     case 'favorites':
-      return <BookView books={books} filter="FAVORITES" />
+      return <BookView books={books} screen="favorites" />
 
     default:
       return <SearchPage />
