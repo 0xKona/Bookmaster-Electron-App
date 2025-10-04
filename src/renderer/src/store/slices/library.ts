@@ -161,8 +161,6 @@ const librarySlice = createSlice({
     builder.addCase(updateBook.fulfilled, (state) => {
       state.loading = false
       state.error = null
-
-      loadBooks()
     })
     builder.addCase(updateBook.rejected, (state, action) => {
       state.loading = false
