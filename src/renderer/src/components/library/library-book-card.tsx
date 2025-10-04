@@ -22,9 +22,7 @@ const BookCard = (props: Props): JSX.Element => {
 
   function handleRefresh(e: React.MouseEvent<HTMLDivElement>): void {
     e.stopPropagation() // Prevents opening details when clicking refresh
-    if (!book.cover_edition) {
-      dispatch(refreshBookImage(book))
-    }
+    dispatch(refreshBookImage(book))
   }
 
   return (
