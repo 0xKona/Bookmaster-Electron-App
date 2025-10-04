@@ -10,34 +10,32 @@ import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
 import AddCustomBook from './custom-books'
+import { NavOptionType } from '@renderer/store/slices/nav'
 
 interface DetailsState {
   open: boolean
   book: BookData | null
 }
 
-type FilterType = 'READ' | 'BAD' | 'FAVORITES'
-
 interface Props {
   books: BookData[]
-  filter?: FilterType
+  screen: NavOptionType
 }
-
-// type SortBy = "author" | "title";
 
 const sortByOptions: SortBy[] = ['author', 'title']
 
-const filterBooks = (books: BookData[], filter: FilterType): BookData[] => {
+const screenFilter = (books: BookData[], screen: NavOptionType): BookData[] => {
   return books.filter((book) => {
-    if (filter === 'READ') return book.status === 'READ'
-    if (filter === 'BAD') return book.status === 'BAD'
-    if (filter === 'FAVORITES') return book.favorite
-    return false
+    if (screen === 'library') return book.status !== 'READ'
+    if (screen === 'read') return book.status === 'READ'
+    if (screen === 'bad') return book.status === 'BAD'
+    if (screen === 'favorites') return book.favorite
+    return true
   })
 }
 
 const BookView = (props: Props): JSX.Element => {
-  const { books } = props
+  const { books, screen } = props
 
   const [details, setDetails] = React.useState<DetailsState>({ open: false, book: null })
 
@@ -46,8 +44,6 @@ const BookView = (props: Props): JSX.Element => {
     nav: { currentNav },
     customBooks: { open }
   } = useSelector((state: RootState) => state)
-
-  // const { currentNav } = useSelector((state: RootState) => state.nav);
 
   const dispatch = useDispatch<AppDispatch>()
 
@@ -76,16 +72,16 @@ const BookView = (props: Props): JSX.Element => {
   }
 
   const filteredAndSortedBooks = React.useMemo(() => {
-    const updatedBooks: BookData[] = props.filter ? filterBooks(books, props.filter) : [...books]
+    const preFiltered: BookData[] = screenFilter(books, screen)
 
-    updatedBooks.sort((a: BookData, b: BookData) => {
+    preFiltered.sort((a: BookData, b: BookData) => {
       const aVal = sortBy === 'author' ? a.author_name : a.title
       const bVal = sortBy === 'author' ? b.author_name : b.title
       return aVal.localeCompare(bVal)
     })
 
-    return updatedBooks
-  }, [books, props.filter, sortBy])
+    return preFiltered
+  }, [books, screen, sortBy])
 
   return (
     <Container>
