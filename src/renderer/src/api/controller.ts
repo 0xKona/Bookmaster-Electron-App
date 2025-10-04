@@ -48,7 +48,7 @@ export default class ApiController {
             }
           }
         } catch {
-          console.warn('[API]: Failed to update book')
+          console.warn('[API]: Failed to fetch book editions')
         }
       }
     }
