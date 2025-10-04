@@ -1,3 +1,4 @@
+import React from 'react'
 import { BookData } from '@renderer/types/book'
 import styled from 'styled-components'
 import BookImage from '../book-image'
@@ -15,6 +16,8 @@ const BookCard = (props: Props): JSX.Element => {
   const { book } = props
   const dispatch = useDispatch<AppDispatch>()
 
+  const rating = book.rated
+
   const handleOpenDetails = (): void => {
     console.log('BOOK DETAILS: ', book)
     props.openDetails(book)
@@ -27,6 +30,9 @@ const BookCard = (props: Props): JSX.Element => {
 
   return (
     <Container onClick={handleOpenDetails}>
+      {/* show stars under title when a rating exists and is greater than 0 */}
+      {/* ribbon removed per design change */}
+
       <CoverWrapper>
         <BookImage
           title={book.title}
@@ -40,12 +46,22 @@ const BookCard = (props: Props): JSX.Element => {
         </RefreshContainer>
       </CoverWrapper>
       <TitleText>{book.title}</TitleText>
+      {rating !== null && rating > 0 ? (
+        <StarsUnderTitle aria-hidden={false} aria-label={`Rating: ${rating} out of 5`}>
+          {Array.from({ length: rating }).map((_, i) => (
+            <Star key={i}>★</Star>
+          ))}
+        </StarsUnderTitle>
+      ) : null}
       <AuthorText>{book.author_name}</AuthorText>
     </Container>
   )
 }
 
+const accentPink = '#FA4EAB'
+
 const Container = styled.div`
+  position: relative; /* needed for the rating ribbon positioning */
   width: 200px;
   max-height: 600px;
   margin: 10px;
@@ -103,6 +119,22 @@ const RefreshContainer = styled.div`
     opacity: 1;
     transform: scale(1);
   }
+`
+
+const StarsUnderTitle = styled.div`
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+`
+
+const Star = styled.span`
+  color: ${accentPink};
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
 `
 
 const AuthorText = styled.p`

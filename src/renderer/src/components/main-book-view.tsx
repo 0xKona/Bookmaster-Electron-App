@@ -23,7 +23,7 @@ interface Props {
   screen: NavOptionType
 }
 
-const sortByOptions: SortBy[] = ['author', 'title']
+const sortByOptions: SortBy[] = ['author', 'title', 'rating']
 
 const screenFilter = (books: BookData[], screen: NavOptionType): BookData[] => {
   return books.filter((book) => {
@@ -52,6 +52,21 @@ const BookView = (props: Props): JSX.Element => {
   React.useEffect(() => {
     handleCloseDetails()
   }, [currentNav])
+
+  // Update default sort by depending on screen
+  React.useEffect(() => {
+    // Automatically set a sensible default sort when switching screens.
+    // On the "read" screen we prefer sorting by rating, otherwise default to title.
+    const desiredSort: SortBy = screen === 'read' ? 'rating' : 'title'
+    if (sortBy !== desiredSort) {
+      const payload: UpdateSettingPayload = {
+        settingName: 'sort_by',
+        settingValue: desiredSort
+      }
+      dispatch(updateSetting(payload))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen])
 
   const handleOpenAddCustomBook = (): void => {
     dispatch(openAddCustomBook())
@@ -93,6 +108,15 @@ const BookView = (props: Props): JSX.Element => {
     const finalList = preFiltered.filter(matchesSearch)
 
     finalList.sort((a: BookData, b: BookData) => {
+      // When sorting by rating, sort descending (highest rated first).
+      if (sortBy === 'rating') {
+        const aRated = typeof a.rated === 'number' ? a.rated : 0
+        const bRated = typeof b.rated === 'number' ? b.rated : 0
+        if (bRated !== aRated) return bRated - aRated
+        // fallback to title if ratings are equal
+        return String(a.title || '').localeCompare(String(b.title || ''))
+      }
+
       const aVal =
         sortBy === 'author'
           ? Array.isArray(a.author_name)
