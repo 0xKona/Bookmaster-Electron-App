@@ -1,22 +1,27 @@
-import { useSelector } from "react-redux";
-import { RootState } from "@renderer/store/store";
-import SearchPage from "./book-search";
-import BookView from "@renderer/components/main-book-view";
+import { useSelector } from 'react-redux'
+import { RootState } from '@renderer/store/store'
+import SearchPage from './book-search'
+import BookView from '@renderer/components/main-book-view'
 
-const ScreenRouter = () => {
+const ScreenRouter = (): JSX.Element => {
+  const { currentNav } = useSelector((state: RootState) => state.nav)
+  const { books } = useSelector((state: RootState) => state.library)
 
-    const { currentNav } = useSelector((state: RootState) => state.nav);
-    const { books } = useSelector((state: RootState) => state.library);
+  switch (currentNav) {
+    case 'search':
+      return <SearchPage />
+    case 'library':
+      return <BookView books={books} />
+    case 'read':
+      return <BookView books={books} filter="READ" />
+    case 'bad':
+      return <BookView books={books} filter="BAD" />
+    case 'favorites':
+      return <BookView books={books} filter="FAVORITES" />
 
-    switch (currentNav) {
-        case "search": return ( <SearchPage /> );
-        case "library": return ( <BookView books={books}/> );
-        case "read": return (<BookView books={books} filter="READ"/> );
-        case "bad": return ( <BookView books={books} filter="BAD"/> ); 
-        case "favorites": return ( <BookView books={books} filter="FAVORITES"/> ); 
-
-        default: return ( <SearchPage /> );
-    }
+    default:
+      return <SearchPage />
+  }
 }
 
-export default ScreenRouter;
+export default ScreenRouter
