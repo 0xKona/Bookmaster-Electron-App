@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
 import AddCustomBook from './custom-books'
 import { NavOptionType } from '@renderer/store/slices/nav'
+import LibrarySearch from './utils/library-search'
 
 interface DetailsState {
   open: boolean
@@ -38,6 +39,7 @@ const BookView = (props: Props): JSX.Element => {
   const { books, screen } = props
 
   const [details, setDetails] = React.useState<DetailsState>({ open: false, book: null })
+  const [searchTerm, setSearchTerm] = React.useState<string>('')
 
   const {
     settings: { sortBy },
@@ -73,15 +75,45 @@ const BookView = (props: Props): JSX.Element => {
 
   const filteredAndSortedBooks = React.useMemo(() => {
     const preFiltered: BookData[] = screenFilter(books, screen)
+    const search = searchTerm.trim().toLowerCase()
 
-    preFiltered.sort((a: BookData, b: BookData) => {
-      const aVal = sortBy === 'author' ? a.author_name : a.title
-      const bVal = sortBy === 'author' ? b.author_name : b.title
-      return aVal.localeCompare(bVal)
+    const matchesSearch = (book: BookData): boolean => {
+      if (!search) return true
+      if (book.title && book.title.toLowerCase().includes(search)) return true
+      if (book.author_name) {
+        if (Array.isArray(book.author_name)) {
+          if (book.author_name.join(' ').toLowerCase().includes(search)) return true
+        } else if (String(book.author_name).toLowerCase().includes(search)) {
+          return true
+        }
+      }
+      return false
+    }
+
+    const finalList = preFiltered.filter(matchesSearch)
+
+    finalList.sort((a: BookData, b: BookData) => {
+      const aVal =
+        sortBy === 'author'
+          ? Array.isArray(a.author_name)
+            ? a.author_name.join(' ')
+            : a.author_name
+          : a.title
+      const bVal =
+        sortBy === 'author'
+          ? Array.isArray(b.author_name)
+            ? b.author_name.join(' ')
+            : b.author_name
+          : b.title
+      return (String(aVal) || '').localeCompare(String(bVal) || '')
     })
 
-    return preFiltered
-  }, [books, screen, sortBy])
+    return finalList
+  }, [books, screen, sortBy, searchTerm])
+
+  function handleSearch(newSearchTerm: string): void {
+    setSearchTerm(newSearchTerm)
+  }
 
   return (
     <Container>
@@ -129,6 +161,7 @@ const BookView = (props: Props): JSX.Element => {
                     ))}
                   </Select>
                 </FormControl>
+                <LibrarySearch value={searchTerm} handleSearch={handleSearch} />
                 <Button
                   onClick={handleOpenAddCustomBook}
                   sx={{
